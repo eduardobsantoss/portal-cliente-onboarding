@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Building2 } from 'lucide-vue-next';
+import TcStatusChip from '@/components/theme/TcStatusChip.vue';
 
 defineProps<{
   companyName: string;
@@ -11,28 +11,17 @@ defineProps<{
 </script>
 
 <template>
-  <div class="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-    <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-gci shadow-sm">
-        <Building2 :size="20" />
-      </div>
-      <div>
-        <h4 class="text-xs sm:text-sm font-bold text-slate-900">{{ companyName }}</h4>
-        <p class="text-[11px] font-semibold text-slate-500">
-          CNPJ: {{ cnpj }} • Termo de Abertura de Conta Digital GCI SCD
-        </p>
-      </div>
-    </div>
-
-    <span
-      :class="[
-        'text-[11px] font-bold px-3 py-1 rounded-full border',
-        allSigned
-          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-          : 'bg-amber-50 text-amber-800 border-amber-200',
-      ]"
+  <div class="flex flex-col items-start gap-[var(--space-2)]">
+    <p
+      class="m-0 text-[length:var(--space-5)] font-[number:var(--weight-bold)] leading-[var(--leading-snug)] text-[color:var(--text-strong)]"
     >
+      {{ companyName }}
+    </p>
+    <p class="m-0 text-[length:var(--text-sm)] text-[color:var(--text-muted)] tabular-nums">
+      CNPJ: {{ cnpj }} · Termo de Abertura de Conta Digital GCI SCD
+    </p>
+    <TcStatusChip :tone="allSigned ? 'success' : 'warning'">
       {{ signedCount }} de {{ totalSigners }} assinados
-    </span>
+    </TcStatusChip>
   </div>
 </template>

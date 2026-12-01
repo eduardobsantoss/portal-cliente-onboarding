@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import PartnerCard from '@/components/forms/PartnerCard.vue';
-import StatusChip from '@/components/ui/StatusChip.vue';
+import { Pencil, Trash2 } from 'lucide-vue-next';
+import TcIconButton from '@/components/theme/TcIconButton.vue';
+import TcSoftCard from '@/components/theme/TcSoftCard.vue';
+import TcStatusChip from '@/components/theme/TcStatusChip.vue';
 import type { NonPartnerRepresentative } from '@/types/representante';
 
 const props = defineProps<{
@@ -14,30 +16,54 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <PartnerCard
-    avatar-class-name="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center font-bold text-xs shrink-0"
-    details-class-name="space-y-0.5"
-    actions-class-name="flex items-center gap-2 self-end sm:self-center"
-    delete-title="Remover Representante"
-    :on-delete="() => emit('delete', props.rep.id)"
-    @edit="emit('edit', rep)"
-  >
-    <template #avatar>RL</template>
-    <template #details>
-      <div class="flex items-center gap-2 flex-wrap">
-        <h4 class="text-xs font-bold text-slate-900">{{ rep.nome }}</h4>
-        <StatusChip tone="warning">{{ rep.vinculo }}</StatusChip>
-        <StatusChip tone="muted">Cargo: {{ rep.cargo }}</StatusChip>
+  <TcSoftCard class="p-[var(--space-6)]">
+    <div class="flex flex-col justify-between gap-[var(--space-4)] sm:flex-row sm:items-center">
+      <div class="flex min-w-0 items-start gap-[var(--space-4)]">
+        <span
+          class="inline-flex size-[var(--control-arrow)] shrink-0 items-center justify-center rounded-[var(--radius-full)] bg-[var(--surface-card)] text-[length:var(--text-xs)] font-[number:var(--weight-bold)] text-[color:var(--text-strong)]"
+          aria-hidden="true"
+        >
+          RL
+        </span>
+
+        <div class="flex min-w-0 flex-col gap-[var(--space-2)]">
+          <div class="flex flex-wrap items-center gap-[var(--space-2)]">
+            <h4
+              class="m-0 text-[length:var(--text-md)] font-[number:var(--weight-bold)] text-[color:var(--text-strong)]"
+            >
+              {{ rep.nome }}
+            </h4>
+            <TcStatusChip tone="warning">{{ rep.vinculo }}</TcStatusChip>
+            <TcStatusChip tone="neutral">Cargo: {{ rep.cargo }}</TcStatusChip>
+          </div>
+          <p class="m-0 text-[length:var(--text-sm)] text-[color:var(--text-muted)]">
+            CPF: {{ rep.cpf }} • {{ rep.email }} • {{ rep.telefone }}
+          </p>
+          <p class="m-0 text-[length:var(--text-sm)] text-[color:var(--text-muted)]">
+            Estado civil: {{ rep.estadoCivil }}
+            <template v-if="rep.nomeConjuge">
+              • Cônjuge: {{ rep.nomeConjuge }} ({{ rep.regimeBens || 'Comunhão parcial' }})
+            </template>
+          </p>
+        </div>
       </div>
-      <p class="text-[11px] text-slate-500">
-        CPF: {{ rep.cpf }} • {{ rep.email }} • {{ rep.telefone }}
-      </p>
-      <p class="text-[10px] text-slate-400">
-        Estado civil: {{ rep.estadoCivil }}
-        <template v-if="rep.nomeConjuge">
-          • Cônjuge: {{ rep.nomeConjuge }} ({{ rep.regimeBens || 'Comunhão parcial' }})
-        </template>
-      </p>
-    </template>
-  </PartnerCard>
+
+      <div class="flex items-center gap-[var(--space-2)] self-end sm:self-center">
+        <TcIconButton
+          label="Editar representante"
+          :icon="Pencil"
+          variant="outline"
+          :size="40"
+          @click="emit('edit', rep)"
+        />
+        <TcIconButton
+          label="Remover representante"
+          :icon="Trash2"
+          variant="outline"
+          :size="40"
+          @click="emit('delete', props.rep.id)"
+        />
+      </div>
+    </div>
+  </TcSoftCard>
 </template>

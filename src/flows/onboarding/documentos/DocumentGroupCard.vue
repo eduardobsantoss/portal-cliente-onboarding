@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { motion, AnimatePresence } from 'motion-v';
+import { computed, useId } from 'vue';
+import { Building2, User } from 'lucide-vue-next';
+import TcAccordion from '@/components/theme/TcAccordion.vue';
+import TcStatusChip from '@/components/theme/TcStatusChip.vue';
+import { DOCUMENT_ENTITY_COMPANY } from '@/constants/requiredDocuments';
 import type { DocumentUploadItem } from '@/types/documentUpload';
-import DocumentGroupHeader from './DocumentGroupHeader.vue';
 import DocumentUploadRow from './DocumentUploadRow.vue';
 
 const props = defineProps<{
   groupTitle: string;
   groupDocs: DocumentUploadItem[];
-  cnpj: string;
   docNumbers: Record<string, string>;
   activeUploadingId: string | null;
   isOpen: boolean;
@@ -20,6 +21,8 @@ const emit = defineEmits<{
   fileUpload: [docId: string, file: File];
   removeFile: [docId: string];
 }>();
+
+const accordionId = useId();
 
 interface DocumentSection {
   title: string | null;
@@ -40,57 +43,66 @@ const sections = computed<DocumentSection[]>(() => {
   }
   return result;
 });
+
+const groupUploaded = computed(
+  () => props.groupDocs.filter((d) => d.uploaded && !d.isRegularizationNeeded).length,
+);
+const isGroupCompany = computed(() =>
+  props.groupDocs.some((d) => d.entityType === DOCUMENT_ENTITY_COMPANY),
+);
+const isGroupComplete = computed(() => groupUploaded.value === props.groupDocs.length);
+
+const sectionUploaded = (docs: DocumentUploadItem[]) =>
+  docs.filter((d) => d.uploaded && !d.isRegularizationNeeded).length;
 </script>
 
 <template>
-  <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm transition-all hover:border-slate-300">
-    <!-- Group Header (clicável: expande/recolhe os uploads do grupo) -->
-    <DocumentGroupHeader
-      :group-title="groupTitle"
-      :group-docs="groupDocs"
-      :cnpj="cnpj"
-      :is-open="isOpen"
-      @toggle="emit('toggle')"
-    />
+  <TcAccordion :id="accordionId" :title="groupTitle" :open="isOpen" @toggle="emit('toggle')">
+    <template #leading>
+      <span
+        class="inline-flex size-full items-center justify-center rounded-[var(--radius-full)] bg-[var(--surface-card)] text-[color:var(--text-strong)]"
+      >
+        <Building2 v-if="isGroupCompany" class="size-[var(--space-5)]" aria-hidden="true" />
+        <User v-else class="size-[var(--space-5)]" aria-hidden="true" />
+      </span>
+    </template>
 
-    <!-- Group Items -->
-    <AnimatePresence>
-      <motion.div
-        v-if="isOpen"
-        key="content"
-        :initial="{ height: 0, opacity: 0 }"
-        :animate="{ height: 'auto', opacity: 1 }"
-        :exit="{ height: 0, opacity: 0 }"
-        class="border-t border-slate-100 p-4 sm:p-5 bg-slate-50/40 space-y-3"
+    <template #meta>
+      <TcStatusChip :tone="isGroupComplete ? 'success' : 'neutral'">
+        {{ groupUploaded }} de {{ groupDocs.length }} enviados
+      </TcStatusChip>
+    </template>
+
+    <div class="flex flex-col gap-[var(--space-5)]">
+      <div
+        v-for="(section, sectionIndex) in sections"
+        :key="section.title ?? `plain-${sectionIndex}`"
+        class="flex flex-col gap-[var(--space-3)]"
       >
         <div
-          v-for="(section, sectionIndex) in sections"
-          :key="section.title ?? `plain-${sectionIndex}`"
-          :class="
-            section.title
-              ? 'rounded-xl border border-slate-200 bg-white p-3 sm:p-4 space-y-3'
-              : 'space-y-3'
-          "
+          v-if="section.title"
+          class="flex items-baseline justify-between gap-[var(--space-3)]"
         >
-          <div v-if="section.title" class="flex items-center justify-between gap-2">
-            <h4 class="text-xs font-bold text-slate-800">{{ section.title }}</h4>
-            <span class="text-[11px] font-semibold text-slate-500">
-              {{ section.docs.filter((d) => d.uploaded && !d.isRegularizationNeeded).length }} de
-              {{ section.docs.length }} enviados
-            </span>
-          </div>
-          <DocumentUploadRow
-            v-for="doc in section.docs"
-            :key="doc.id"
-            :doc="doc"
-            :doc-number="docNumbers[doc.id] ?? doc.documentNumber ?? ''"
-            :is-uploading="activeUploadingId === doc.id"
-            @document-number-change="(value: string) => emit('documentNumberChange', doc.id, value)"
-            @file-select="(file: File) => emit('fileUpload', doc.id, file)"
-            @remove="emit('removeFile', doc.id)"
-          />
+          <h4
+            class="m-0 text-[length:var(--text-base)] font-[number:var(--weight-bold)] text-[color:var(--text-strong)]"
+          >
+            {{ section.title }}
+          </h4>
+          <span class="shrink-0 text-[length:var(--text-xs)] text-[color:var(--text-muted)] tabular-nums">
+            {{ sectionUploaded(section.docs) }} de {{ section.docs.length }} enviados
+          </span>
         </div>
-      </motion.div>
-    </AnimatePresence>
-  </div>
+        <DocumentUploadRow
+          v-for="doc in section.docs"
+          :key="doc.id"
+          :doc="doc"
+          :doc-number="docNumbers[doc.id] ?? doc.documentNumber ?? ''"
+          :is-uploading="activeUploadingId === doc.id"
+          @document-number-change="(value: string) => emit('documentNumberChange', doc.id, value)"
+          @file-select="(file: File) => emit('fileUpload', doc.id, file)"
+          @remove="emit('removeFile', doc.id)"
+        />
+      </div>
+    </div>
+  </TcAccordion>
 </template>

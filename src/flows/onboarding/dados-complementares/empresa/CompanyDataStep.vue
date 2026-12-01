@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import TcActionBar from '@/components/theme/TcActionBar.vue';
+import TcFormSection from '@/components/theme/TcFormSection.vue';
 import SelectField from '@/components/ui/SelectField.vue';
 import TextField from '@/components/ui/TextField.vue';
 import { EMPRESA_TIPOS } from '@/constants/complementaryForm';
@@ -33,11 +35,11 @@ const inputClassOf = (field: PjLockedField) => (isLocked(field) ? READ_ONLY_INPU
 </script>
 
 <template>
-  <form class="space-y-6" @submit.prevent="lookupStatus === 'success' && emit('next')">
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+  <form class="flex flex-col gap-[var(--space-6)]" @submit.prevent="lookupStatus === 'success' && emit('next')">
+    <TcFormSection title="Documento e identificação">
       <!-- O documento vem primeiro: a partir dele a Receita Federal preenche os demais dados -->
       <TextField
-        wrapper-class-name="sm:col-span-2"
+        wrapper-class-name="col-span-full"
         required
         :max-length="18"
         placeholder="00.000.000/0000-00"
@@ -50,7 +52,7 @@ const inputClassOf = (field: PjLockedField) => (isLocked(field) ? READ_ONLY_INPU
           <DocumentLookupMessage
             :status="lookupStatus"
             :error-message="lookupError"
-            loading-message="Consultando a Receita Federal..."
+            loading-message="Consultando a base..."
             success-message="Dados da empresa carregados. Complete apenas os campos em branco."
           />
         </template>
@@ -58,7 +60,7 @@ const inputClassOf = (field: PjLockedField) => (isLocked(field) ? READ_ONLY_INPU
 
       <template v-if="lookupStatus === 'success'">
         <TextField
-          wrapper-class-name="sm:col-span-2"
+          wrapper-class-name="col-span-full"
           required
           :read-only="isLocked('razaoSocial')"
           :value="company.razaoSocial"
@@ -102,7 +104,7 @@ const inputClassOf = (field: PjLockedField) => (isLocked(field) ? READ_ONLY_INPU
           <template #footer>
             <button
               type="button"
-              class="mt-1 text-[10px] font-medium text-slate-300 hover:text-slate-500 transition-colors"
+              class="mt-[var(--space-1)] cursor-pointer border-0 bg-transparent p-0 text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] text-[color:var(--text-link)] hover:underline focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]"
               @click="setCompany({ ...company, faturamentoAnual: MOCK_FATURAMENTO_ANUAL })"
             >
               Preencher com dado de exemplo
@@ -112,7 +114,7 @@ const inputClassOf = (field: PjLockedField) => (isLocked(field) ? READ_ONLY_INPU
 
         <TextField
           v-if="isLocked('tipoEmpresa')"
-          wrapper-class-name="sm:col-span-2"
+          wrapper-class-name="col-span-full"
           read-only
           :value="company.tipoEmpresa"
           :input-class-name="READ_ONLY_INPUT_CLASS"
@@ -121,7 +123,7 @@ const inputClassOf = (field: PjLockedField) => (isLocked(field) ? READ_ONLY_INPU
         </TextField>
         <SelectField
           v-else
-          wrapper-class-name="sm:col-span-2"
+          wrapper-class-name="col-span-full"
           required
           :value="company.tipoEmpresa"
           :options="['', ...EMPRESA_TIPOS]"
@@ -132,16 +134,19 @@ const inputClassOf = (field: PjLockedField) => (isLocked(field) ? READ_ONLY_INPU
         </SelectField>
 
         <CompanyCnaeField
+          class="col-span-full"
           :value="company.cnae"
           :has-data-errors="hasDataErrors"
           :read-only="isLocked('cnae')"
           @change="setCompany({ ...company, cnae: $event })"
         />
       </template>
-    </div>
+    </TcFormSection>
 
-    <div class="pt-4 border-t border-slate-100 flex justify-end">
-      <StepNextButton label="Avançar para Endereço" :disabled="lookupStatus !== 'success'" />
-    </div>
+    <TcActionBar>
+      <template #primary>
+        <StepNextButton label="Avançar para Endereço" :disabled="lookupStatus !== 'success'" />
+      </template>
+    </TcActionBar>
   </form>
 </template>

@@ -14,8 +14,10 @@ const props = withDefaults(
     loading?: boolean;
     as?: 'button' | 'a';
     href?: string;
+    /** Só quando `as="button"`. Padrão `button`; use `submit` nos formulários. */
+    type?: 'button' | 'submit' | 'reset';
   }>(),
-  { size: 'md', arrow: false, loading: false, as: 'button' },
+  { size: 'md', arrow: false, loading: false, as: 'button', type: 'button' },
 );
 
 // Classes completas e estáticas para o Tailwind conseguir detectá-las.
@@ -75,7 +77,7 @@ const circleColorClass = computed(() =>
 <template>
   <component
     :is="as"
-    :type="as === 'button' ? 'button' : undefined"
+    :type="as === 'button' ? type : undefined"
     :href="as === 'a' ? href : undefined"
     class="group inline-flex cursor-pointer items-center whitespace-nowrap rounded-[var(--radius-full)] font-[number:var(--weight-semibold)] no-underline transition-colors duration-[var(--duration-base)] ease-[var(--ease-standard)] focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
     :class="[fillClass, heightClass, textClass, paddingClass]"

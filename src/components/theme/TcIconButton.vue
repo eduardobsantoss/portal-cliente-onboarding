@@ -11,7 +11,8 @@ type Variant = 'outline' | 'glass' | 'solid';
 const props = withDefaults(
   defineProps<{
     label: string;
-    icon: Component;
+    /** Ícone. Omita quando o botão mostrar o slot (ex.: iniciais do avatar). */
+    icon?: Component;
     variant?: Variant;
     size?: 40 | 44 | 48;
   }>(),
@@ -48,6 +49,8 @@ const sizeClass = computed(
     class="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-full)] transition-colors duration-[var(--duration-base)] ease-[var(--ease-standard)] focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
     :class="[variantClass, sizeClass]"
   >
-    <component :is="props.icon" class="size-[var(--space-5)]" aria-hidden="true" />
+    <slot>
+      <component :is="props.icon" v-if="props.icon" class="size-[var(--space-5)]" aria-hidden="true" />
+    </slot>
   </button>
 </template>

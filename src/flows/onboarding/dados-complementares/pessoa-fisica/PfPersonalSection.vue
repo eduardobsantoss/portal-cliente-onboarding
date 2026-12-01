@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { User } from 'lucide-vue-next';
 import MaritalStatusFields from '@/components/forms/MaritalStatusFields.vue';
 import PersonFields from '@/components/forms/PersonFields.vue';
-import SectionTitle from '@/components/forms/SectionTitle.vue';
+import TcFormSection from '@/components/theme/TcFormSection.vue';
 import TextField from '@/components/ui/TextField.vue';
 import {
   PF_PERSON_FIELDS,
@@ -31,13 +30,9 @@ const lockedPersonFields = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-4">
-    <SectionTitle>
-      <template #icon><User :size="18" class="text-gci" /></template>
-      1. Dados Pessoais (Obrigatórios)
-    </SectionTitle>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+  <TcFormSection title="1. Dados Pessoais (Obrigatórios)">
+    <!-- Grade interna: PersonFields/MaritalStatusFields renderizam células soltas do grid do pai. -->
+    <div class="col-span-full grid grid-cols-1 gap-[var(--space-5)] sm:grid-cols-2 sm:gap-x-[var(--space-4)]">
       <TextField
         wrapper-class-name="sm:col-span-2"
         required
@@ -69,5 +64,5 @@ const lockedPersonFields = computed(() =>
         @field-change="(field, value) => setPfData({ ...pfData, [field]: value })"
       />
     </div>
-  </div>
+  </TcFormSection>
 </template>

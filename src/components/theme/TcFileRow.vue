@@ -4,18 +4,19 @@ import { Loader2 } from 'lucide-vue-next';
 
 /**
  * Linha de envio de documento dentro de um acordeão (guidelines §7.3).
- * Slots: `meta` (chip de status), `field` (campo extra, ex.: data de validade), `actions` (enviar/excluir)
- * e `notice` (aviso em largura total, ex.: motivo do ajuste).
+ * Slots: `title` (substitui o título em texto), `meta` (chip de status), `field` (campo extra),
+ * `details` (metadado do arquivo), `actions` (enviar/excluir) e `notice` (motivo do ajuste).
  */
 type Status = 'empty' | 'uploading' | 'uploaded' | 'attention';
 
 const props = withDefaults(
   defineProps<{
-    title: string;
+    /** Usado quando o slot `title` não é passado. */
+    title?: string;
     description?: string;
     status?: Status;
   }>(),
-  { status: 'empty' },
+  { title: '', status: 'empty' },
 );
 
 const borderClass = computed(
@@ -36,17 +37,22 @@ const borderClass = computed(
   >
     <div class="flex flex-wrap items-center gap-x-[var(--space-4)] gap-y-[var(--space-3)]">
       <div class="flex min-w-0 flex-[1_1_220px] flex-col gap-[var(--space-1)]">
-        <p
-          class="m-0 text-[length:var(--text-base)] font-[number:var(--weight-semibold)] leading-[var(--leading-snug)] text-[color:var(--text-strong)]"
-        >
-          {{ props.title }}
-        </p>
+        <slot name="title">
+          <p
+            class="m-0 text-[length:var(--text-base)] font-[number:var(--weight-semibold)] leading-[var(--leading-snug)] text-[color:var(--text-strong)]"
+          >
+            {{ props.title }}
+          </p>
+        </slot>
         <p
           v-if="props.description"
           class="m-0 text-[length:var(--text-xs)] leading-[var(--leading-snug)] text-[color:var(--text-muted)]"
         >
           {{ props.description }}
         </p>
+        <div v-if="$slots.details">
+          <slot name="details" />
+        </div>
         <!-- Região sempre presente, para o leitor de tela anunciar quando o envio começa -->
         <p
           aria-live="polite"
@@ -63,7 +69,7 @@ const borderClass = computed(
         <slot name="meta" />
       </div>
 
-      <div v-if="$slots.field" class="min-w-0 flex-[0_1_220px]">
+      <div v-if="$slots.field" class="min-w-0 w-full sm:w-auto sm:flex-[0_1_220px]">
         <slot name="field" />
       </div>
 

@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { motion } from 'motion-v';
-import OnboardingPageShell from '@/components/layout/OnboardingPageShell.vue';
+import TcContentSection from '@/components/theme/TcContentSection.vue';
+import TcDisplayHeading from '@/components/theme/TcDisplayHeading.vue';
+import TcEyebrow from '@/components/theme/TcEyebrow.vue';
+import TcPageHero from '@/components/theme/TcPageHero.vue';
+import TcStepper from '@/components/theme/TcStepper.vue';
+import { ONBOARDING_JOURNEY_STEPS } from '@/constants/onboardingSteps';
 import { MOCK_COMPANY_CNPJ, MOCK_COMPANY_NAME } from '@/mocks/onboardingCompany';
 import { DEFAULT_ONBOARDING_SOCIOS } from '@/mocks/onboardingDocumentSocios';
 import type { AccountType } from '@/types/dadosComplementares';
@@ -9,11 +13,12 @@ import type { DocumentsMode, DocumentUploadItem } from '@/types/documentUpload';
 import type { NonPartnerRepresentative } from '@/types/representante';
 import type { Socio } from '@/types/socio';
 import { getDocumentStats } from '@/utils/documentStats';
+import { publicAsset } from '@/utils/publicAsset';
 import type { RequiredDocumentsInput } from '@/utils/requiredDocuments';
 import AttachAllDemoButton from './AttachAllDemoButton.vue';
 import DocumentGroupList from './DocumentGroupList.vue';
+import { documentUploadIntroText } from './DocumentUploadIntro.vue';
 import DocumentUploadActionsBar from './DocumentUploadActionsBar.vue';
-import DocumentUploadIntro from './DocumentUploadIntro.vue';
 import MissingDocumentsNotice from './MissingDocumentsNotice.vue';
 import RegularizationAlert from './RegularizationAlert.vue';
 import SecureTransmissionNotice from './SecureTransmissionNotice.vue';
@@ -102,52 +107,55 @@ const {
 }));
 
 const stats = computed(() => getDocumentStats(documentList.value));
+const photoSrc = publicAsset('assets/refactor/soybeans-harvesting.jpg');
+const introText = computed(() => documentUploadIntroText(props.accountType));
 </script>
 
 <template>
-  <OnboardingPageShell
-    section-label="Portal do Cliente • Envio de Documentos"
-    main-class-name="max-w-5xl w-full mx-auto my-auto py-8 space-y-6"
-  >
-    <template #footerAction>
-      <div v-if="accountType === 'pj'" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-        <SimplesDemoToggle :is-simples="isSimples" @toggle="isSimples = !isSimples" />
-        <AttachAllDemoButton @click="handleAttachAllDemo" />
-      </div>
-      <AttachAllDemoButton v-else @click="handleAttachAllDemo" />
-    </template>
+  <div class="theme-client flex min-h-[100dvh] flex-col gap-[var(--space-5)] p-[var(--page-gutter)]">
+    <TcPageHero variant="compact" :src="photoSrc" position="center 40%">
+      <TcEyebrow tone="onDark">Passo 4 de 6</TcEyebrow>
 
-    <!-- Main Card -->
-    <motion.div
-      :initial="{ opacity: 0, y: 14 }"
-      :animate="{ opacity: 1, y: 0 }"
-      :transition="{ duration: 0.3 }"
-      class="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden"
-    >
-      <DocumentUploadIntro :account-type="accountType" />
+      <TcDisplayHeading as="h1" size="4xl" tone="onDark" class="mt-[var(--space-4)]">
+        Envio de
+        <template #second>documentos.</template>
+      </TcDisplayHeading>
 
-      <div class="p-6 sm:p-8 space-y-6">
-        <UploadErrorBanner v-if="uploadError" :message="uploadError" @dismiss="dismissUploadError" />
+      <p
+        class="m-0 mt-[var(--space-4)] max-w-[52ch] text-[length:var(--text-md)] leading-[var(--leading-body)] text-[color-mix(in_srgb,var(--white)_92%,transparent)]"
+      >
+        {{ introText }}
+      </p>
 
-        <RegularizationAlert v-if="hasRegularization" />
+      <template #footer>
+        <TcStepper :steps="ONBOARDING_JOURNEY_STEPS" :current="4" />
+      </template>
+    </TcPageHero>
 
+    <TcContentSection class="rounded-[var(--radius-xl)]">
+      <template #label>
+        <TcEyebrow>Documentos</TcEyebrow>
         <UploadProgressHeader
           :uploaded-mandatory="stats.uploadedMandatory"
           :total-mandatory="stats.totalMandatory"
         />
+        <SecureTransmissionNotice :account-type="accountType" />
+      </template>
+
+      <div class="flex flex-col gap-[var(--space-5)]">
+        <UploadErrorBanner v-if="uploadError" :message="uploadError" @dismiss="dismissUploadError" />
+
+        <RegularizationAlert v-if="hasRegularization" />
 
         <DocumentGroupList
           :entity-groups="stats.entityGroups"
           :document-list="documentList"
-          :cnpj="cnpj"
           :doc-numbers="docNumbers"
           :active-uploading-id="activeUploadingId"
           @document-number-change="handleDocumentNumberChange"
           @file-upload="handleFileUpload"
           @remove-file="handleRemoveFile"
         />
-
-        <SecureTransmissionNotice :account-type="accountType" />
 
         <MissingDocumentsNotice
           v-if="!stats.isAllMandatoryUploaded && stats.missingMandatoryDocs.length > 0"
@@ -162,6 +170,21 @@ const stats = computed(() => getDocumentStats(documentList.value));
           @submit="emit('submitDocs', 'pending')"
         />
       </div>
-    </motion.div>
-  </OnboardingPageShell>
+    </TcContentSection>
+
+    <!--
+      Rodapé só com os atalhos de demonstração (sem atendimento nem ©), no mesmo critério da tela
+      de dados complementares. O prompt pedia TcPageFooter; a decisão está em I1.
+    -->
+    <div
+      class="flex flex-wrap items-center justify-between gap-x-[var(--space-6)] gap-y-[var(--space-2)] px-[var(--space-9)] pb-[var(--space-4)] text-[length:var(--text-xs)] text-[color:var(--text-muted)] max-sm:px-[var(--space-5)] [&_button]:inline-flex [&_button]:min-h-[var(--control-arrow)] [&_button]:cursor-pointer [&_button]:items-center [&_button]:rounded-[var(--radius-md)] [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-[var(--space-3)] [&_button]:text-[length:var(--text-xs)] [&_button]:font-[number:var(--weight-semibold)] [&_button]:text-[color:var(--text-link)] [&_button]:hover:underline [&_button]:focus-visible:shadow-[var(--focus-ring)] [&_button]:focus-visible:outline-none"
+    >
+      <SimplesDemoToggle
+        v-if="accountType === 'pj'"
+        :is-simples="isSimples"
+        @toggle="isSimples = !isSimples"
+      />
+      <AttachAllDemoButton @click="handleAttachAllDemo" />
+    </div>
+  </div>
 </template>

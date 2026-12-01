@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { CheckCircle2 } from 'lucide-vue-next';
+import { computed } from 'vue';
+import TcFileRow from '@/components/theme/TcFileRow.vue';
+import TcStatusChip from '@/components/theme/TcStatusChip.vue';
 import type { DocumentUploadItem } from '@/types/documentUpload';
 import DocumentNumberField from './DocumentNumberField.vue';
 import DocumentTitleRow from './DocumentTitleRow.vue';
 import DocumentUploadActions from './DocumentUploadActions.vue';
 
-defineProps<{
+const props = defineProps<{
   doc: DocumentUploadItem;
   docNumber: string;
   isUploading: boolean;
@@ -16,60 +18,54 @@ const emit = defineEmits<{
   fileSelect: [file: File];
   remove: [];
 }>();
+
+const status = computed(() => {
+  if (props.isUploading) return 'uploading' as const;
+  if (props.doc.isRegularizationNeeded) return 'attention' as const;
+  if (props.doc.uploaded) return 'uploaded' as const;
+  return 'empty' as const;
+});
 </script>
 
 <template>
-  <div
-    :class="[
-      'p-4 rounded-xl border transition-all',
-      doc.isRegularizationNeeded
-        ? 'bg-amber-50/40 border-amber-300'
-        : doc.uploaded
-          ? 'bg-slate-50/50 border-slate-200/90'
-          : 'bg-white border-dashed border-slate-300 hover:border-gci/50',
-    ]"
-  >
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="space-y-1 flex-1 min-w-0">
-        <DocumentTitleRow :doc="doc" />
+  <TcFileRow :description="doc.description" :status="status">
+    <template #title>
+      <DocumentTitleRow :doc="doc" />
+    </template>
 
-        <p class="text-[11px] text-slate-500 leading-relaxed">
-          {{ doc.description }}
-        </p>
+    <template v-if="doc.isPersonDoc" #field>
+      <DocumentNumberField
+        :id="`doc-number-${doc.id}`"
+        :value="docNumber"
+        @change="emit('documentNumberChange', $event)"
+      />
+    </template>
 
-        <!-- Campo para digitar o documento -->
-        <DocumentNumberField
-          v-if="doc.isPersonDoc"
-          :value="docNumber"
-          @change="emit('documentNumberChange', $event)"
-        />
+    <template v-if="doc.uploaded && !doc.isRegularizationNeeded" #details>
+      <p class="m-0 text-[length:var(--text-xs)] text-[color:var(--text-muted)] tabular-nums">
+        {{ doc.fileName }} • {{ doc.fileSize }}
+      </p>
+    </template>
 
-        <!-- Regularization Note -->
-        <div
-          v-if="doc.isRegularizationNeeded && doc.regularizationReason"
-          class="mt-2 p-2.5 bg-amber-100/70 border border-amber-300 rounded-lg text-amber-900 text-xs font-medium"
-        >
-          <strong>Motivo:</strong> {{ doc.regularizationReason }}
-        </div>
+    <template v-if="!isUploading && (doc.isRegularizationNeeded || doc.uploaded)" #meta>
+      <TcStatusChip v-if="doc.isRegularizationNeeded" tone="warning">Ajuste necessário</TcStatusChip>
+      <TcStatusChip v-else tone="success">Enviado</TcStatusChip>
+    </template>
 
-        <!-- Uploaded metadata -->
-        <div
-          v-if="doc.uploaded && !doc.isRegularizationNeeded"
-          class="flex items-center gap-2 pt-1 text-[11px] font-medium text-emerald-800"
-        >
-          <CheckCircle2 :size="14" class="text-emerald-600 shrink-0" />
-          <span class="truncate font-semibold">{{ doc.fileName }}</span>
-          <span class="text-slate-400">• {{ doc.fileSize }}</span>
-        </div>
-      </div>
-
-      <!-- Upload Action / State -->
+    <template #actions>
       <DocumentUploadActions
         :doc="doc"
         :is-uploading="isUploading"
         @file-select="emit('fileSelect', $event)"
         @remove="emit('remove')"
       />
-    </div>
-  </div>
+    </template>
+
+    <template v-if="doc.isRegularizationNeeded && doc.regularizationReason" #notice>
+      <p class="m-0 text-[length:var(--text-xs)] text-[color:var(--warning-dark)]">
+        <strong class="font-[number:var(--weight-bold)]">Motivo:</strong>
+        {{ doc.regularizationReason }}
+      </p>
+    </template>
+  </TcFileRow>
 </template>

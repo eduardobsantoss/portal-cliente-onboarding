@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import TcActionBar from '@/components/theme/TcActionBar.vue';
+import TcFormSection from '@/components/theme/TcFormSection.vue';
 import TextField from '@/components/ui/TextField.vue';
 import { FIELD_VARIANT_STYLES } from '@/constants/formStyles';
 import DocumentLookupMessage from '@/flows/onboarding/dados-complementares/DocumentLookupMessage.vue';
@@ -31,11 +33,11 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <form class="space-y-8" @submit="emit('submit', $event)">
+  <form class="flex flex-col gap-[var(--space-6)]" @submit="emit('submit', $event)">
     <!-- O documento vem primeiro: a partir dele os demais dados são preenchidos -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+    <TcFormSection title="Documento do titular">
       <TextField
-        wrapper-class-name="sm:col-span-2"
+        wrapper-class-name="col-span-full"
         required
         :max-length="14"
         placeholder="000.000.000-00"
@@ -53,10 +55,9 @@ const emit = defineEmits<{
           />
         </template>
       </TextField>
-    </div>
+    </TcFormSection>
 
     <template v-if="lookupStatus === 'success'">
-      <!-- Bloco 1: Dados Pessoais -->
       <PfPersonalSection
         :pf-data="pfData"
         :set-pf-data="setPfData"
@@ -64,10 +65,8 @@ const emit = defineEmits<{
         :locked-fields="lockedFields"
       />
 
-      <!-- Bloco 2: Endereço Residencial -->
       <PfAddressSection :pf-data="pfData" :set-pf-data="setPfData" />
 
-      <!-- Seção Opcional Colapsável -->
       <PfOptionalSection
         :pf-data="pfData"
         :set-pf-data="setPfData"
@@ -75,10 +74,11 @@ const emit = defineEmits<{
         @toggle="emit('toggleOptionals')"
       />
 
-      <!-- Submit Action -->
-      <div class="pt-4 border-t border-slate-100 flex items-center justify-end">
-        <SubmitDocumentsButton type="submit" />
-      </div>
+      <TcActionBar>
+        <template #primary>
+          <SubmitDocumentsButton type="submit" />
+        </template>
+      </TcActionBar>
     </template>
   </form>
 </template>

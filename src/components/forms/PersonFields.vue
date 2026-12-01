@@ -70,7 +70,7 @@ const isReadOnly = (field: PersonField) => props.readOnlyFields.includes(field);
     >
       <template #label>{{ labelOf(field) }}</template>
       <template v-if="rendaNotice" #footer>
-        <span class="text-[10px] text-amber-700 font-semibold mt-1 block">{{ rendaNotice }}</span>
+        <span class="mt-[var(--space-1)] block text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] text-[color:var(--warning-dark)]">{{ rendaNotice }}</span>
       </template>
     </TextField>
 

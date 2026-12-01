@@ -13,21 +13,24 @@ defineProps<{
 <template>
   <p
     v-if="status === 'loading'"
-    class="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500"
+    class="m-0 mt-[var(--space-2)] flex items-center gap-[var(--space-1)] text-[length:var(--text-xs)] text-[color:var(--text-muted)]"
   >
-    <Loader2 :size="13" class="animate-spin" /> {{ loadingMessage }}
+    <Loader2 class="size-[14px] shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+    {{ loadingMessage }}
   </p>
   <p
     v-else-if="status === 'error' && errorMessage"
     role="alert"
-    class="mt-1.5 flex items-start gap-1.5 text-[11px] font-semibold text-rose-700"
+    class="m-0 mt-[var(--space-2)] flex items-start gap-[var(--space-1)] text-[length:var(--text-xs)] text-[color:var(--danger-dark)]"
   >
-    <AlertCircle :size="13" class="shrink-0 mt-px" /> {{ errorMessage }}
+    <AlertCircle class="mt-px size-[14px] shrink-0" aria-hidden="true" />
+    {{ errorMessage }}
   </p>
   <p
     v-else-if="status === 'success'"
-    class="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700"
+    class="m-0 mt-[var(--space-2)] flex items-center gap-[var(--space-1)] text-[length:var(--text-xs)] text-[color:var(--success-dark)]"
   >
-    <CheckCircle2 :size="13" /> {{ successMessage }}
+    <CheckCircle2 class="size-[14px] shrink-0" aria-hidden="true" />
+    {{ successMessage }}
   </p>
 </template>

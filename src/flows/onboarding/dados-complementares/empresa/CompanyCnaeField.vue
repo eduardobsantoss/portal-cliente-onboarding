@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { AlertCircle } from 'lucide-vue-next';
+import TextField from '@/components/ui/TextField.vue';
+import { FIELD_VARIANT_STYLES, getRendaInputClass } from '@/constants/formStyles';
 
 defineProps<{
   value: string;
@@ -9,36 +11,44 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{ change: [value: string] }>();
+
+/*
+ * Antes as classes vinham de constantes locais. Agora usam `formStyles` (Prompt 07),
+ * e o aviso de divergência vira texto `--warning-dark` (sem âmbar legado).
+ */
 </script>
 
 <template>
-  <div class="sm:col-span-2">
-    <div class="flex items-center justify-between mb-1">
-      <label class="block text-[11px] font-bold text-slate-700">CNAE Principal *</label>
-      <span
-        v-if="hasDataErrors"
-        class="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full flex items-center gap-1"
-      >
-        <AlertCircle :size="11" /> Divergência cadastral
-      </span>
-    </div>
-    <input
-      type="text"
+  <div>
+    <TextField
       required
-      :readonly="readOnly"
       placeholder="Ex: 01.15-6/00 - Cultivo de soja"
+      :read-only="readOnly"
       :value="value"
-      :class="`w-full px-3.5 py-2.5 rounded-xl border focus:outline-none ${
+      :input-class-name="
         readOnly
-          ? 'border-slate-200 bg-slate-50 text-slate-700 font-bold cursor-default'
-          : hasDataErrors
-            ? 'font-medium border-amber-400 bg-amber-50/40 text-slate-900 focus:ring-2 focus:ring-amber-500/20'
-            : 'font-medium border-slate-200 bg-white focus:ring-2 focus:ring-gci/20 focus:border-gci'
-      }`"
-      @input="emit('change', ($event.target as HTMLInputElement).value)"
-    />
-    <p v-if="hasDataErrors" class="text-[11px] text-amber-700 mt-1 font-medium">
-      Por favor, confirme se o CNAE informado coincide com a atividade principal da sua empresa.
-    </p>
+          ? FIELD_VARIANT_STYLES.page.readOnlyInput
+          : getRendaInputClass('page', hasDataErrors)
+      "
+      @change="emit('change', $event)"
+    >
+      <template #label>
+        <span class="inline-flex flex-wrap items-center gap-[var(--space-2)]">
+          CNAE Principal *
+          <span
+            v-if="hasDataErrors && !readOnly"
+            class="inline-flex items-center gap-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] text-[color:var(--warning-dark)]"
+          >
+            <AlertCircle class="size-[14px] shrink-0" aria-hidden="true" />
+            Divergência cadastral
+          </span>
+        </span>
+      </template>
+      <template v-if="hasDataErrors && !readOnly" #footer>
+        <p class="m-0 mt-[var(--space-1)] text-[length:var(--text-xs)] text-[color:var(--warning-dark)]">
+          Por favor, confirme se o CNAE informado coincide com a atividade principal da sua empresa.
+        </p>
+      </template>
+    </TextField>
   </div>
 </template>

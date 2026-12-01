@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ShieldCheck } from 'lucide-vue-next';
+import { useId } from 'vue';
+import { X } from 'lucide-vue-next';
 import MaritalStatusFields from '@/components/forms/MaritalStatusFields.vue';
 import PepField from '@/components/forms/PepField.vue';
 import PersonFields from '@/components/forms/PersonFields.vue';
-import Modal from '@/components/ui/Modal.vue';
-import ModalFormActions from '@/components/ui/ModalFormActions.vue';
-import ModalHeader from '@/components/ui/ModalHeader.vue';
+import TcActionBar from '@/components/theme/TcActionBar.vue';
+import TcButton from '@/components/theme/TcButton.vue';
+import TcDialog from '@/components/theme/TcDialog.vue';
 import SelectField from '@/components/ui/SelectField.vue';
 import TextField from '@/components/ui/TextField.vue';
 import { VINCULOS_REPRESENTANTE } from '@/constants/complementaryForm';
@@ -18,6 +19,7 @@ const props = defineProps<{
   editor: NonPartnerEditor;
 }>();
 
+const titleId = useId();
 const INPUT_CLASS = FIELD_VARIANT_STYLES.modal.input;
 
 // refs/funções estáveis do composable (o objeto `editor` não é recriado)
@@ -25,23 +27,41 @@ const { form, setForm, editingId, isModalOpen, closeModal, save } = props.editor
 </script>
 
 <template>
-  <Modal :is-open="isModalOpen">
-    <ModalHeader
-      :title="
-        editingId ? 'Editar Representante Não Sócio' : 'Adicionar Representante Que Não É Sócio'
-      "
-      @close="closeModal"
-    >
-      <template #icon><ShieldCheck :size="20" class="text-gci" /></template>
-    </ModalHeader>
+  <TcDialog
+    :open="isModalOpen"
+    variant="centered"
+    wide
+    :labelledby="titleId"
+    @close="closeModal"
+  >
+    <div class="flex items-start justify-between gap-[var(--space-4)]">
+      <h2
+        :id="titleId"
+        class="m-0 text-[length:var(--text-lg)] font-[number:var(--weight-black)] leading-[var(--leading-heading)] tracking-[var(--tracking-tight)] text-[color:var(--text-strong)]"
+      >
+        {{
+          editingId ? 'Editar Representante Não Sócio' : 'Adicionar Representante Que Não É Sócio'
+        }}
+      </h2>
+      <button
+        type="button"
+        class="inline-flex size-[var(--control-arrow)] shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-full)] border-[1.5px] border-[color:var(--border-strong)] text-[color:var(--text-strong)] transition-colors duration-[var(--duration-base)] hover:bg-[var(--surface-soft)] focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)] motion-reduce:transition-none"
+        aria-label="Fechar"
+        @click="closeModal"
+      >
+        <X :size="18" aria-hidden="true" />
+      </button>
+    </div>
 
-    <form class="space-y-6" @submit="save">
-      <div class="space-y-4">
-        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">
+    <form class="mt-[var(--space-6)] flex flex-col gap-[var(--space-6)]" @submit="save">
+      <div class="flex flex-col gap-[var(--space-4)]">
+        <h4
+          class="m-0 text-[length:var(--text-sm)] font-[number:var(--weight-bold)] text-[color:var(--text-strong)]"
+        >
           Dados do Administrador Não Sócio ou Procurador
         </h4>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2">
           <TextField
             wrapper-class-name="sm:col-span-2"
             required
@@ -113,7 +133,6 @@ const { form, setForm, editingId, isModalOpen, closeModal, save } = props.editor
             <template #label>Celular / Telefone *</template>
           </TextField>
 
-          <!-- Estado Civil e Cônjuge (Item 6) -->
           <MaritalStatusFields
             variant="modal"
             :values="pickMaritalStatus(form)"
@@ -131,10 +150,16 @@ const { form, setForm, editingId, isModalOpen, closeModal, save } = props.editor
         </div>
       </div>
 
-      <ModalFormActions
-        :submit-label="editingId ? 'Atualizar Representante' : 'Salvar Representante'"
-        @cancel="closeModal"
-      />
+      <TcActionBar>
+        <template #secondary>
+          <TcButton type="button" variant="secondary" @click="closeModal">Cancelar</TcButton>
+        </template>
+        <template #primary>
+          <TcButton type="submit" variant="primary" arrow>
+            {{ editingId ? 'Atualizar Representante' : 'Salvar Representante' }}
+          </TcButton>
+        </template>
+      </TcActionBar>
     </form>
-  </Modal>
+  </TcDialog>
 </template>

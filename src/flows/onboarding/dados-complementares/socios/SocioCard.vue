@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Check } from 'lucide-vue-next';
-import PartnerCard from '@/components/forms/PartnerCard.vue';
-import CheckboxField from '@/components/ui/CheckboxField.vue';
-import StatusChip from '@/components/ui/StatusChip.vue';
+import { Check, Pencil, Trash2 } from 'lucide-vue-next';
+import TcCheckbox from '@/components/theme/TcCheckbox.vue';
+import TcIconButton from '@/components/theme/TcIconButton.vue';
+import TcSoftCard from '@/components/theme/TcSoftCard.vue';
+import TcStatusChip from '@/components/theme/TcStatusChip.vue';
 import type { Socio } from '@/types/socio';
 import { isSocioComplete } from '@/utils/socio';
 
@@ -23,45 +24,87 @@ const isComplete = computed(() => isSocioComplete(props.socio));
 </script>
 
 <template>
-  <PartnerCard
-    avatar-class-name="w-9 h-9 rounded-xl bg-slate-100 text-gci flex items-center justify-center font-bold text-xs shrink-0"
-    details-class-name="space-y-1"
-    actions-class-name="flex items-center gap-3 self-end sm:self-center shrink-0"
-    delete-title="Remover Sócio"
-    :on-delete="onDelete ? () => props.onDelete?.(socio.id) : undefined"
-    @edit="emit('edit', socio)"
-  >
-    <template #avatar>{{ index + 1 }}</template>
-    <template #details>
-      <div class="flex items-center gap-2 flex-wrap">
-        <h4 class="text-xs font-bold text-slate-900">{{ socio.nome }}</h4>
-        <StatusChip tone="neutral">{{ socio.responsabilidade }}</StatusChip>
-        <StatusChip v-if="socio.isRepresentanteLegal" tone="success">
-          <Check :size="11" :stroke-width="3" /> Representante Legal
-        </StatusChip>
-        <StatusChip v-if="!isComplete" tone="warning">Dados pendentes</StatusChip>
+  <TcSoftCard class="p-[var(--space-6)]">
+    <div class="flex flex-col justify-between gap-[var(--space-4)] sm:flex-row sm:items-center">
+      <div class="flex min-w-0 items-start gap-[var(--space-4)]">
+        <span
+          class="inline-flex size-[var(--control-arrow)] shrink-0 items-center justify-center rounded-[var(--radius-full)] bg-[var(--surface-card)] text-[length:var(--text-sm)] font-[number:var(--weight-bold)] text-[color:var(--text-strong)]"
+          aria-hidden="true"
+        >
+          {{ index + 1 }}
+        </span>
+
+        <div class="flex min-w-0 flex-col gap-[var(--space-2)]">
+          <div class="flex flex-wrap items-center gap-[var(--space-2)]">
+            <h4
+              class="m-0 text-[length:var(--text-md)] font-[number:var(--weight-bold)] text-[color:var(--text-strong)]"
+            >
+              {{ socio.nome }}
+            </h4>
+            <TcStatusChip tone="neutral">{{ socio.responsabilidade }}</TcStatusChip>
+          </div>
+          <div
+            v-if="socio.isRepresentanteLegal || !isComplete"
+            class="flex flex-wrap items-center gap-[var(--space-2)]"
+          >
+            <TcStatusChip v-if="socio.isRepresentanteLegal" tone="success">
+              <template #icon><Check /></template>
+              Representante Legal
+            </TcStatusChip>
+            <TcStatusChip v-if="!isComplete" tone="warning">Dados pendentes</TcStatusChip>
+          </div>
+
+          <p
+            v-if="isComplete"
+            class="m-0 text-[length:var(--text-sm)] text-[color:var(--text-muted)]"
+          >
+            CPF/CNPJ: {{ socio.cpfCnpj }} • {{ socio.email }} • {{ socio.telefone }}
+          </p>
+          <p
+            v-else
+            class="m-0 text-[length:var(--text-sm)] font-[number:var(--weight-medium)] text-[color:var(--warning-dark)]"
+          >
+            <template v-if="socio.cargo">{{ socio.cargo }} • </template>Clique em editar para
+            completar os dados deste sócio.
+          </p>
+          <p
+            v-if="isComplete"
+            class="m-0 text-[length:var(--text-sm)] text-[color:var(--text-muted)]"
+          >
+            {{ socio.cidade }}/{{ socio.uf }} • {{ socio.profissao }} • {{ socio.estadoCivil }}
+            <template v-if="socio.regimeBens"> ({{ socio.regimeBens }})</template>
+          </p>
+        </div>
       </div>
-      <p v-if="isComplete" class="text-[11px] text-slate-500">
-        CPF/CNPJ: {{ socio.cpfCnpj }} • {{ socio.email }} • {{ socio.telefone }}
-      </p>
-      <p v-else class="text-[11px] text-amber-700 font-medium">
-        <template v-if="socio.cargo">{{ socio.cargo }} • </template>Clique em editar para
-        completar os dados deste sócio.
-      </p>
-      <p v-if="isComplete" class="text-[10px] text-slate-400">
-        {{ socio.cidade }}/{{ socio.uf }} • {{ socio.profissao }} • {{ socio.estadoCivil }}
-        <template v-if="socio.regimeBens"> ({{ socio.regimeBens }})</template>
-      </p>
-    </template>
-    <template #actionsPrefix>
-      <!-- Checkbox Representante Legal no card do sócio -->
-      <CheckboxField
-        :checked="Boolean(socio.isRepresentanteLegal)"
-        label-class-name="flex items-center gap-1.5 cursor-pointer px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-[11px] font-semibold text-slate-700 transition-colors whitespace-nowrap shrink-0"
-        @change="emit('toggleRepresentante', socio.id)"
-      >
-        Representante legal
-      </CheckboxField>
-    </template>
-  </PartnerCard>
+
+      <div class="flex shrink-0 flex-col items-start gap-[var(--space-3)] self-end sm:self-center">
+        <TcCheckbox
+          class="whitespace-nowrap"
+          :id="`socio-rep-${socio.id}`"
+          :model-value="Boolean(socio.isRepresentanteLegal)"
+          @update:model-value="emit('toggleRepresentante', socio.id)"
+        >
+          Representante legal
+        </TcCheckbox>
+
+        <div class="flex items-center gap-[var(--space-2)]">
+          <TcIconButton
+            label="Editar sócio"
+            :icon="Pencil"
+            variant="outline"
+            :size="40"
+            @click="emit('edit', socio)"
+          />
+          <TcIconButton
+            v-if="onDelete"
+            label="Remover sócio"
+            :icon="Trash2"
+            variant="outline"
+            :size="40"
+            @click="props.onDelete?.(socio.id)"
+          />
+        </div>
+      </div>
+    </div>
+  </TcSoftCard>
 </template>

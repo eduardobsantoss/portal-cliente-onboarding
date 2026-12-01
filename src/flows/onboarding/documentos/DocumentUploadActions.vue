@@ -2,6 +2,7 @@
 import { Trash2, Upload } from 'lucide-vue-next';
 import FileUpload from '@/components/ui/FileUpload.vue';
 import FileUploadTrigger from '@/components/ui/FileUploadTrigger.vue';
+import TcIconButton from '@/components/theme/TcIconButton.vue';
 import { UPLOAD_ACCEPT_ATTRIBUTE } from '@/constants/documentUpload';
 import type { DocumentUploadItem } from '@/types/documentUpload';
 
@@ -17,46 +18,23 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
-    <div
-      v-if="isUploading"
-      class="flex items-center gap-2 px-3 py-1.5 bg-slate-100 rounded-lg text-xs text-gci font-semibold"
-    >
-      <div class="w-3.5 h-3.5 border-2 border-gci border-t-transparent rounded-full animate-spin" />
-      <span>Enviando...</span>
-    </div>
+  <div class="flex items-center gap-[var(--space-2)]">
     <FileUploadTrigger
-      v-else-if="doc.isRegularizationNeeded"
+      v-if="!isUploading"
       :input-id="`file-input-${doc.id}`"
-      class-name="cursor-pointer flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm"
+      class-name=""
     >
-      <Upload :size="14" />
-      <span>Substituir Arquivo</span>
+      <Upload class="size-[var(--text-sm)]" aria-hidden="true" />
+      Enviar arquivo
     </FileUploadTrigger>
-    <div v-else-if="doc.uploaded" class="flex items-center gap-2">
-      <FileUploadTrigger
-        :input-id="`file-input-${doc.id}`"
-        class-name="cursor-pointer text-xs font-semibold text-slate-600 hover:text-gci px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition-colors"
-      >
-        Substituir
-      </FileUploadTrigger>
-      <button
-        type="button"
-        class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-        title="Remover anexo"
-        @click="emit('remove')"
-      >
-        <Trash2 :size="15" />
-      </button>
-    </div>
-    <FileUploadTrigger
-      v-else
-      :input-id="`file-input-${doc.id}`"
-      class-name="cursor-pointer flex items-center gap-1.5 px-4 py-2 bg-gci hover:bg-gci-hover text-white text-xs font-bold rounded-xl transition-all shadow-sm hover:shadow"
-    >
-      <Upload :size="14" />
-      <span>Anexar Arquivo</span>
-    </FileUploadTrigger>
+    <TcIconButton
+      v-if="!isUploading && doc.uploaded && !doc.isRegularizationNeeded"
+      label="Remover arquivo"
+      :icon="Trash2"
+      variant="outline"
+      :size="40"
+      @click="emit('remove')"
+    />
 
     <FileUpload
       :id="`file-input-${doc.id}`"

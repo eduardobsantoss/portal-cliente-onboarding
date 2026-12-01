@@ -319,3 +319,140 @@ Antes do prompt, a pedido: foram **removidos** o texto "Ainda não tem acesso? F
 - **Sugestão:** renomear numa limpeza final, junto com os itens comentados (A10).
 
 ---
+
+## H. Prompt 11 (Dados complementares) — feito
+
+### H1. Rodapé só com demo — `Aceito`
+- **O que:** o prompt pede `TcPageFooter` com o slot `demo`. Mantive só os atalhos de demonstração (tipo de conta + preencher exemplo), **sem** "Atendimento" nem "©", como nas telas de SMS/biometria/boas-vindas.
+
+### H2. `ComplementaryBanner.vue` e `PjStepProgress.vue` sem render — `Aceito`
+- Arquivos mantidos. O texto do banner foi para o hero; a barra de progresso virou `TcSubSteps`.
+
+### H3. Cadeado em campos travados — `Aceito`
+- `TextField` mostra o ícone `Lock` (14px) ao lado do rótulo quando `readOnly`, só dentro de `.theme-client` (`tc:inline`).
+
+### H4. Constantes locais de estilo migradas para `formStyles` — `Aceito`
+- `PfAlternativeDocument`, `CompanyCnaeField` e `SocioOptionalSection` deixaram de usar classes próprias e passaram a `FIELD_VARIANT_STYLES` / `getRendaInputClass`. O aviso de CNAE/renda usa `--warning-*` (sem âmbar).
+
+### H5. `TcButton` ganhou `type` — `Aceito`
+- Antes o botão era sempre `type="button"`, o que quebraria o submit dos formulários. Agora aceita `button | submit | reset` (padrão `button`).
+
+### H6. Título de seção com 20px via `--space-5` — `Aberto`
+- Mesmo caso do D3/F5/G5: não há token de fonte de 20px.
+
+### H7. Sugestões do CNAE / `TcMenu` — `Aberto`
+- O `CompanyCnaeField` continua sendo um texto livre; não há lista de sugestões no código atual. O prompt falava em estilizar a lista com `TcMenu` — nada a fazer até existir a lista.
+
+### H8. `PartnerCard` deixou de ser usado neste fluxo — `Aberto`
+- `SocioCard` e `NonPartnerCard` passaram a montar `TcSoftCard` direto. O `PartnerCard` (com overrides `tc:`) continua no projeto para outros usos.
+
+### H9. Checkbox "Representante legal" no card — `Aceito`
+- Virou `TcCheckbox` (sem a pílula esmeralda do modal antigo).
+
+### H10. Conferência visual e fluxo completo — `Aberto`
+- Lint passou. Falta validar no navegador: CNPJ → passo 2 → 3 → sócio → documentos; CPF → submit; Esc/foco nos diálogos.
+
+---
+
+## I. Prompt 12 (Envio de documentos) — feito
+
+### I1. Rodapé só com demo — `Aceito`
+- **O que:** o prompt pede `TcPageFooter` (atendimento + © + slot `demo`). Mantive só "Simular empresa…" e "Anexar Todos (Demo)", sem atendimento nem ©, no mesmo critério da tela de dados (H1).
+- **Onde:** `OnboardingDocumentUpload.vue`.
+
+### I2. `TcFileRow` ganhou slot de título e de metadado — `Aceito`
+- **O que:** o título da linha passou a aceitar um slot (`DocumentTitleRow` com os chips), e um slot `details` recebe o nome e o tamanho do arquivo. O campo extra fica em largura total abaixo de 640px e volta à coluna de 220px a partir daí.
+- **Onde:** `TcFileRow.vue`.
+
+### I3. CNPJ e cargo saíram do cabeçalho do grupo — `Aberto`
+- **O que:** o acordeão tem um título só. O cabeçalho do grupo mostra o nome, o ícone e "N de M enviados". A linha "CNPJ: …" / "Cargo: … • Documentação pessoal" não cabe nesse título e saiu. O cargo continua no chip de cada documento, quando o documento traz cargo. A prop `cnpj` da tela foi mantida.
+- **Sugestão:** se o CNPJ precisa voltar, dá para colocá-lo numa segunda linha do acordeão.
+
+### I4. O botão de anexo passou a se chamar "Enviar arquivo" — `Aceito`
+- **O que:** "Anexar Arquivo", "Substituir" e "Substituir Arquivo" viraram o mesmo botão secundário "Enviar arquivo". "Remover arquivo" continua só quando já há arquivo e não é um ajuste. Enquanto envia, o botão some e a linha mostra "Enviando…".
+
+### I5. `DocumentGroupHeader.vue` deixou de ser renderizado — `Aceito`
+- O arquivo foi mantido. O cartão do grupo agora é um `TcAccordion`.
+
+### I6. Botão primário bloqueado sem preenchimento cinza — `Aceito`
+- **O que:** enquanto faltam obrigatórios ou há ajuste pendente, o primário fica com `aria-disabled` e 50% de opacidade, no azul, e o clique não avança. Não usa o `disabled` nativo (que deixaria o botão opaco em 60% e fora do foco).
+
+### I7. Ícone do grupo em 20px — `Aceito`
+- O círculo é 44px (`--control-arrow`), branco. O ícone usa `--space-5` (20px); não há token de 18px.
+
+### I8. Conferência do fluxo de documentos — `Resolvido`
+- Conferido na tela por quem usa o protótipo. O fluxo de anexar e seguir foi aceito.
+
+---
+
+## J. Prompt 13 (Assinatura da abertura) — feito
+
+### J1. Rodapé só com demo — `Aceito`
+- **O que:** o prompt pede `TcPageFooter`. Mantive só "Simular assinaturas concluídas", sem atendimento nem ©, no mesmo critério de H1 e I1.
+- **Onde:** `AccountOpeningSignature.vue`.
+
+### J2. Nome da empresa em 20px via `--space-5` — `Aberto`
+- Mesmo caso do H6: não há token de fonte de 20px. O nome na coluna "Termo de abertura" usa `--space-5`.
+
+### J3. Chip do signatário pendente — `Aceito`
+- **O que:** o texto do chip saiu de "Pendente" para "Aguardando assinatura", como o prompt descreve a linha. "Assinar" / "Desmarcar" continuam iguais.
+
+### J4. Caixa "Controle de Simulação" saiu — `Aceito`
+- O bloco com título e ícone virou o botão de texto no rodapé. O rótulo do botão permanece "Simular assinaturas concluídas".
+
+### J5. Cabeçalho "Signatários" mantido — `Aceito`
+- A lista é um `<ul>`. Acima dela ficaram os textos "Signatários" e "Todas as assinaturas coletadas" / "Aguardando formalização", sem o ícone e sem caixa.
+
+### J6. Conferência do fluxo de assinatura — `Aberto`
+- Lint passou (`vue-tsc --noEmit`). Falta ver no navegador: simular todos assinados → "Continuar para análise" habilita → Análise.
+
+---
+
+## K. Prompt 14 (Análise e Recusa) — feito
+
+### K1. Rodapé só com demo — `Aceito`
+- **O que:** o prompt pede `TcPageFooter`. Nas duas telas ficou só a faixa de demonstração, sem atendimento nem ©, no mesmo critério de H1, I1 e J1.
+- **Onde:** `AnalysisPending.vue` e `RejectionNotice.vue`.
+
+### K2. Título do prazo em 20px via `--space-5` — `Aberto`
+- "Prazo de análise cadastral: até 5 dias úteis" e "Fale com o atendimento" usam `--space-5` como tamanho de fonte. Não há token de 20px.
+
+### K3. Véu da foto é o padrão do hero — `Aceito`
+- Não passei um `scrim` próprio. O `TcPageHero` já compõe `--scrim-photo` (horizontal) com a faixa superior.
+
+### K4. Caixa "Ambiente de Demonstração Interativa" saiu — `Aceito`
+- Os três retornos viraram botões de texto no rodapé, em sentence case: "Simular retorno: aprovado / recusado / ajuste de documentação".
+
+### K5. `AnalysisLoading` e `PreAnalysisSuccess` não foram mexidos — `Aceito`
+- Continuam fora do router, como o prompt pediu.
+
+### K6. Conferência do fluxo de análise — `Aberto`
+- Lint passou (`vue-tsc --noEmit`). Falta ver no navegador: aprovado → Dashboard; recusado → Recusa; ajuste → Documentos.
+
+---
+
+## L. Prompt 15 (estrutura do portal) — feito
+
+### L1. Rodapé do portal é o `TcPageFooter` completo — `Aceito`
+- **O que:** nesta tela o prompt pede atendimento e copyright. Diferente do onboarding (H1, I1, J1, K1), o portal usa o rodapé inteiro.
+
+### L2. Medidas sem token — `Aberto`
+- **O que:** a pílula usa padding e gap de 6px e os itens usam padding horizontal de 18px. O ponto de notificação é 10px com anel de 2px. O hero da Home tem 800px de altura mínima. Os menus têm 380px e 340px; a lista de avisos, 400px de altura máxima.
+- **Sugestão:** se essas medidas forem recorrentes, viram tokens. Por ora ficaram literais.
+
+### L3. Sidebar fora do layout — `Aceito`
+- `Sidebar.vue` e `SidebarOverlay.vue` continuam no projeto e não são mais montados. `isSidebarOpen` permanece no hook.
+
+### L4. `TopHeader` e `PageHeader` fora do layout — `Aceito`
+- Os arquivos ficam. O título e o botão de antecipação das abas que não são a Home foram para o hero. Na Home o corpo do hero fica vazio; o `HomeTab` continua abaixo, para o prompt 16.
+
+### L5. Tour não abre mais a sidebar — `Aceito`
+- O evento `sidebar` do tour virou um no-op de abertura. Se o item da pílula estiver fora da área visível, o handler faz `scrollIntoView` antes da medição. `tourSteps.ts` não foi editado.
+
+### L6. `TcIconButton` aceita conteúdo no lugar do ícone — `Aceito`
+- O avatar usa as iniciais "ES". O ícone passou a ser opcional quando há slot.
+
+### L7. Conferência do portal — `Aberto`
+- Lint passou. Falta ver no navegador: cada aba pela pílula, tour destacando os itens, e em 375px a logo e as ações na primeira linha com a pílula rolando na segunda.
+
+---

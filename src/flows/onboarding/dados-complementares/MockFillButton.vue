@@ -5,13 +5,5 @@ const emit = defineEmits<{ click: [] }>();
 </script>
 
 <template>
-  <div class="flex justify-end">
-    <button
-      type="button"
-      class="text-[10px] font-medium text-slate-300 hover:text-slate-500 transition-colors px-1 py-0.5"
-      @click="emit('click')"
-    >
-      Preencher com dados de exemplo
-    </button>
-  </div>
+  <button type="button" @click="emit('click')">Preencher com dados de exemplo</button>
 </template>

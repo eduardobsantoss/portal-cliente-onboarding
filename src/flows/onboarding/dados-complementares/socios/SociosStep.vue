@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { AlertCircle } from 'lucide-vue-next';
-import ListSectionHeader from '@/components/forms/ListSectionHeader.vue';
+import { AlertCircle, Plus } from 'lucide-vue-next';
+import TcActionBar from '@/components/theme/TcActionBar.vue';
+import TcButton from '@/components/theme/TcButton.vue';
+import TcNotice from '@/components/theme/TcNotice.vue';
 import StepBackButton from '@/flows/onboarding/dados-complementares/empresa/StepBackButton.vue';
 import NonPartnerSection from '@/flows/onboarding/dados-complementares/representantes/NonPartnerSection.vue';
 import type { NonPartnerEditor } from '@/flows/onboarding/dados-complementares/representantes/useNonPartnerEditor';
@@ -23,25 +25,31 @@ const { socios, openAdd, toggleRepresentante, openEdit, remove } = props.sociosE
 </script>
 
 <template>
-  <div class="space-y-6">
-    <ListSectionHeader
-      title="Sócios e Administradores Cadastrados"
-      description="Mantenha as informações conforme o Contrato Social da empresa."
-      action-label="Adicionar Outro Sócio"
-      @action="openAdd"
-    />
-
-    <!-- Validation error notice if no representative is selected -->
-    <div
-      v-if="validationErrorNotice"
-      class="p-4 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold rounded-2xl flex items-center gap-2"
-    >
-      <AlertCircle :size="16" class="text-rose-600 shrink-0" />
-      <span>{{ validationErrorNotice }}</span>
+  <div class="flex flex-col gap-[var(--space-6)]">
+    <div class="flex flex-col justify-between gap-[var(--space-4)] sm:flex-row sm:items-center">
+      <div class="flex min-w-0 flex-col gap-[var(--space-1)]">
+        <h3
+          class="m-0 text-[length:var(--space-5)] font-[number:var(--weight-bold)] text-[color:var(--text-strong)]"
+        >
+          Sócios e Administradores Cadastrados
+        </h3>
+        <p class="m-0 text-[length:var(--text-sm)] text-[color:var(--text-muted)]">
+          Mantenha as informações conforme o Contrato Social da empresa.
+        </p>
+      </div>
+      <TcButton type="button" variant="secondary" @click="openAdd">
+        <span class="inline-flex items-center gap-[var(--space-2)]">
+          <Plus class="size-[var(--space-4)]" aria-hidden="true" />
+          Adicionar Outro Sócio
+        </span>
+      </TcButton>
     </div>
 
-    <!-- Lista de Sócios -->
-    <div class="space-y-3">
+    <TcNotice v-if="validationErrorNotice" tone="danger" :icon="AlertCircle">
+      {{ validationErrorNotice }}
+    </TcNotice>
+
+    <div class="flex flex-col gap-[var(--space-3)]">
       <SocioCard
         v-for="(socio, idx) in socios"
         :key="socio.id"
@@ -55,9 +63,13 @@ const { socios, openAdd, toggleRepresentante, openEdit, remove } = props.sociosE
 
     <NonPartnerSection :editor="nonPartnerEditor" />
 
-    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
-      <StepBackButton label="Voltar para Endereço" @click="emit('back')" />
-      <SubmitDocumentsButton type="button" @click="emit('submit')" />
-    </div>
+    <TcActionBar>
+      <template #secondary>
+        <StepBackButton label="Voltar para Endereço" @click="emit('back')" />
+      </template>
+      <template #primary>
+        <SubmitDocumentsButton type="button" @click="emit('submit')" />
+      </template>
+    </TcActionBar>
   </div>
 </template>

@@ -7,7 +7,6 @@ import DocumentGroupCard from './DocumentGroupCard.vue';
 const props = defineProps<{
   entityGroups: string[];
   documentList: DocumentUploadItem[];
-  cnpj: string;
   docNumbers: Record<string, string>;
   activeUploadingId: string | null;
 }>();
@@ -51,13 +50,12 @@ const toggleGroup = (group: string) => {
 </script>
 
 <template>
-  <div class="space-y-3">
+  <div class="flex flex-col gap-[var(--space-4)]">
     <DocumentGroupCard
       v-for="groupTitle in entityGroups"
       :key="groupTitle"
       :group-title="groupTitle"
       :group-docs="documentList.filter((d) => d.targetPersonOrEntity === groupTitle)"
-      :cnpj="cnpj"
       :doc-numbers="docNumbers"
       :active-uploading-id="activeUploadingId"
       :is-open="openGroups.includes(groupTitle)"

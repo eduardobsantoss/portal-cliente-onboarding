@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import TcSubSteps from '@/components/theme/TcSubSteps.vue';
 import CompanyAddressStep from '@/flows/onboarding/dados-complementares/empresa/CompanyAddressStep.vue';
 import CompanyDataStep from '@/flows/onboarding/dados-complementares/empresa/CompanyDataStep.vue';
-import PjStepProgress from '@/flows/onboarding/dados-complementares/empresa/PjStepProgress.vue';
 import type { NonPartnerEditor } from '@/flows/onboarding/dados-complementares/representantes/useNonPartnerEditor';
 import SociosStep from '@/flows/onboarding/dados-complementares/socios/SociosStep.vue';
 import type { SociosEditor } from '@/flows/onboarding/dados-complementares/socios/useSociosEditor';
@@ -22,12 +22,15 @@ const emit = defineEmits<{ submit: [] }>();
 // refs estáveis do composable (o objeto `pj` não é recriado)
 const { pjStep, setPjStep, pjCompanyData, setPjCompanyData, pjLockedFields } = props.pj;
 const { status: lookupStatus, errorMessage: lookupError, handleCnpjChange } = props.cnpjLookup;
+
+/** Rótulos das etapas internas (sem o prefixo numérico do antigo PjStepProgress). */
+const SUB_STEPS = ['Dados da Empresa', 'Endereço da Empresa', 'Quadro de Sócios'];
 </script>
 
 <template>
-  <div class="space-y-6">
-    <!-- Progress Bar -->
-    <PjStepProgress :step="pjStep" />
+  <div class="flex flex-col gap-[var(--space-6)]">
+    <!-- PjStepProgress.vue não é mais renderizado; o indicador virou TcSubSteps. -->
+    <TcSubSteps :steps="SUB_STEPS" :current="pjStep" />
 
     <!-- PASSO 1: DADOS DA EMPRESA -->
     <CompanyDataStep

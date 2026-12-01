@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { CheckCircle2, Clock } from 'lucide-vue-next';
+import { Check, Clock } from 'lucide-vue-next';
+import TcButton from '@/components/theme/TcButton.vue';
+import TcSoftCard from '@/components/theme/TcSoftCard.vue';
+import TcStatusChip from '@/components/theme/TcStatusChip.vue';
 import type { SignerRepresentative } from '@/types/signer';
 import { maskEmail } from '@/utils/maskEmail';
 
@@ -11,70 +14,60 @@ const props = defineProps<{
 const emit = defineEmits<{ toggleSign: [] }>();
 
 const isSigned = computed(() => props.rep.status === 'Assinado');
+
+const roleLabel = computed(
+  () =>
+    props.rep.role ||
+    (props.rep.type === 'nao_socio' ? props.rep.vinculo || 'Procurador' : 'Representante Legal'),
+);
 </script>
 
 <template>
-  <div
-    :class="[
-      'p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3',
-      isSigned ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50/60 border-slate-200',
-    ]"
-  >
-    <div class="flex items-center gap-3">
-      <div
-        :class="[
-          'w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold shrink-0',
-          isSigned ? 'bg-emerald-500 text-white shadow-sm' : 'bg-slate-200 text-slate-600',
-        ]"
-      >
-        <CheckCircle2 v-if="isSigned" :size="18" />
-        <Clock v-else :size="16" />
-      </div>
+  <TcSoftCard class="p-[var(--space-6)]">
+    <div class="flex flex-col justify-between gap-[var(--space-4)] sm:flex-row sm:items-center">
+      <div class="flex min-w-0 items-start gap-[var(--space-4)]">
+        <span
+          class="inline-flex size-[var(--control-arrow)] shrink-0 items-center justify-center rounded-[var(--radius-full)]"
+          :class="
+            isSigned
+              ? 'bg-[var(--surface-brand)] text-[color:var(--text-on-brand)]'
+              : 'bg-[var(--surface-card)] text-[color:var(--text-muted)]'
+          "
+          aria-hidden="true"
+        >
+          <Check v-if="isSigned" class="size-[var(--space-5)]" />
+          <Clock v-else class="size-[var(--space-5)]" />
+        </span>
 
-      <div class="space-y-0.5">
-        <div class="flex items-center gap-2 flex-wrap">
-          <h4 class="text-xs sm:text-sm font-bold text-slate-900">
+        <div class="flex min-w-0 flex-col gap-[var(--space-1)]">
+          <h3
+            class="m-0 text-[length:var(--text-md)] font-[number:var(--weight-bold)] leading-[var(--leading-snug)] text-[color:var(--text-strong)]"
+          >
             {{ rep.name }}
-          </h4>
-          <span class="text-[10px] font-bold text-gci bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">
-            {{ rep.role || (rep.type === 'nao_socio' ? rep.vinculo || 'Procurador' : 'Representante Legal') }}
-          </span>
+          </h3>
+          <p class="m-0 text-[length:var(--text-sm)] text-[color:var(--text-muted)]">
+            {{ roleLabel }}
+          </p>
+          <p class="m-0 text-[length:var(--text-sm)] text-[color:var(--text-muted)] tabular-nums">
+            E-mail: {{ maskEmail(rep.email) }} · CPF: {{ rep.cpf }}
+          </p>
+          <p
+            v-if="isSigned && rep.signedAt"
+            class="m-0 text-[length:var(--text-xs)] text-[color:var(--success-dark)]"
+          >
+            Formalizado digitalmente ({{ rep.signedAt }})
+          </p>
         </div>
-        <p class="text-[11px] text-slate-500 font-mono">
-          E-mail: {{ maskEmail(rep.email) }} • CPF: {{ rep.cpf }}
-        </p>
-        <p v-if="isSigned && rep.signedAt" class="text-[10px] text-emerald-700 font-semibold">
-          Formalizado digitalmente ({{ rep.signedAt }})
-        </p>
+      </div>
+
+      <div class="flex shrink-0 flex-wrap items-center gap-[var(--space-3)] self-end sm:self-center">
+        <TcStatusChip :tone="isSigned ? 'success' : 'warning'">
+          {{ isSigned ? 'Assinado' : 'Aguardando assinatura' }}
+        </TcStatusChip>
+        <TcButton type="button" variant="secondary" size="nav" @click="emit('toggleSign')">
+          {{ isSigned ? 'Desmarcar' : 'Assinar' }}
+        </TcButton>
       </div>
     </div>
-
-    <div class="flex items-center gap-2 self-end sm:self-center">
-      <span
-        :class="[
-          'text-xs font-bold px-3 py-1 rounded-xl border flex items-center gap-1.5',
-          isSigned
-            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-            : 'bg-amber-100 text-amber-800 border-amber-200',
-        ]"
-      >
-        <template v-if="isSigned">
-          <CheckCircle2 :size="13" class="text-emerald-700" />
-          Assinado
-        </template>
-        <template v-else>
-          <Clock :size="13" class="text-amber-700" />
-          Pendente
-        </template>
-      </span>
-
-      <button
-        type="button"
-        class="text-[11px] font-semibold text-slate-500 hover:text-gci underline px-2 py-1"
-        @click="emit('toggleSign')"
-      >
-        {{ isSigned ? 'Desmarcar' : 'Assinar' }}
-      </button>
-    </div>
-  </div>
+  </TcSoftCard>
 </template>

@@ -129,7 +129,7 @@ onBeforeUnmount(unlisten);
       ref="panel"
       role="menu"
       :aria-label="label"
-      class="theme-client fixed z-[var(--z-dropdown)] min-w-[280px] rounded-[var(--radius-lg)] border border-[color:var(--border-subtle)] p-[var(--space-2)] shadow-[var(--shadow-float)] [&_hr]:my-[var(--space-2)] [&_hr]:border-0 [&_hr]:border-t [&_hr]:border-[color:var(--border-subtle)]"
+      class="theme-client fixed z-[var(--z-dropdown)] min-w-[280px] rounded-[var(--radius-lg)] border border-[color:var(--border-subtle)] bg-[var(--surface-card)] p-[var(--space-2)] shadow-[var(--shadow-float)] [&_hr]:my-[var(--space-2)] [&_hr]:border-0 [&_hr]:border-t [&_hr]:border-[color:var(--border-subtle)]"
       :style="position"
     >
       <slot />

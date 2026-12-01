@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
+import TcButton from '@/components/theme/TcButton.vue';
+import TcDisplayHeading from '@/components/theme/TcDisplayHeading.vue';
+import TcEyebrow from '@/components/theme/TcEyebrow.vue';
+import TcPageFooter from '@/components/theme/TcPageFooter.vue';
+import TcPageHero from '@/components/theme/TcPageHero.vue';
+import { DASHBOARD_NAV_ITEMS } from '@/constants/dashboardNav';
+import { getDashboardHeading } from '@/utils/dashboardHeading';
+import { publicAsset } from '@/utils/publicAsset';
 import DashboardModals from './DashboardModals.vue';
 import DashboardNotices from './DashboardNotices.vue';
 import DashboardTabContent from './DashboardTabContent.vue';
@@ -14,10 +22,10 @@ import { useResolveScreen } from './hooks/useResolveScreen';
 import { useSacadoContacts } from './hooks/useSacadoContacts';
 import ProductTour from '../tour/ProductTour.vue';
 import { useProductTour } from '../tour/useProductTour';
-import PageHeader from './layout/PageHeader.vue';
-import Sidebar from './layout/Sidebar.vue';
-import SidebarOverlay from './layout/SidebarOverlay.vue';
-import TopHeader from './layout/TopHeader.vue';
+import NotificationsMenu from './layout/NotificationsMenu.vue';
+import PendingBlockToast from './toasts/PendingBlockToast.vue';
+import PortalNav from './layout/PortalNav.vue';
+import UserMenu from './layout/UserMenu.vue';
 
 /** Portal do Cliente: orquestra navegação, estado das áreas e a composição de layout, abas e modais. */
 const props = defineProps<{
@@ -77,63 +85,99 @@ const goToCarteira = () => {
   nav.setActiveTab('carteira');
   overlays.activePendingToastSource = null;
 };
+
+const isHome = computed(() => nav.activeTab === 'home');
+const photoSrc = computed(() =>
+  publicAsset(
+    isHome.value
+      ? 'assets/refactor/homem-tablet-campo-espelhada.jpg'
+      : 'assets/refactor/campo-soja.jpeg',
+  ),
+);
+const photoPosition = computed(() => (isHome.value ? 'right 25%' : 'center 55%'));
+const heading = computed(() => getDashboardHeading(nav.activeTab, group.selectedGroup));
+const tabLabel = computed(
+  () => DASHBOARD_NAV_ITEMS.find((item) => item.id === nav.activeTab)?.label ?? '',
+);
+
+// A pílula do topo substitui a sidebar. O tour ainda emite `sidebar` nos passos do menu;
+// aqui só traz o alvo para dentro da área rolável, senão a medição não o encontra.
+const onTourSidebarRequest = () => {
+  const target = tour.currentStep?.target;
+  if (!target) return;
+  document
+    .querySelector<HTMLElement>(`[data-tour="${target}"]`)
+    ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+};
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F8F9FA] flex">
-    <!-- Sidebar Overlay for Mobile -->
-    <SidebarOverlay :is-open="nav.isSidebarOpen" @close="nav.isSidebarOpen = false" />
+  <div class="theme-client flex min-h-[100dvh] min-w-0 flex-col gap-[var(--space-5)] p-[var(--page-gutter)]">
+    <!-- Véu horizontal: padrão do TcPageHero (`--scrim-photo`). Home fica em 800px; as outras abas, compactas. -->
+    <TcPageHero
+      :variant="isHome ? 'full' : 'compact'"
+      :src="photoSrc"
+      :position="photoPosition"
+      :min-height="isHome ? '800px' : undefined"
+    >
+      <template #header-nav>
+        <PortalNav :active-tab="nav.activeTab" @select="nav.handleSelectNavItem" />
+      </template>
 
-    <!-- Sidebar -->
-    <Sidebar
-      :is-open="nav.isSidebarOpen"
-      :active-tab="nav.activeTab"
-      @select-item="nav.handleSelectNavItem"
-      @close="nav.isSidebarOpen = false"
-      @logout="emit('logout')"
+      <template #header-actions>
+        <div class="flex items-center gap-[var(--space-3)]" data-tour="header-actions">
+          <NotificationsMenu @select-pending="overlays.selectedPendingTask = $event" />
+          <UserMenu
+            :selected-group="group.selectedGroup"
+            @group-change="group.handleGroupChange"
+            @start-tour="tour.start()"
+            @logout="emit('logout')"
+          />
+        </div>
+      </template>
+
+      <template v-if="!isHome">
+        <TcEyebrow tone="onDark">{{ tabLabel }}</TcEyebrow>
+        <TcDisplayHeading as="h1" size="4xl" tone="onDark" class="mt-[var(--space-4)]">
+          {{ heading.title }}
+        </TcDisplayHeading>
+        <p
+          class="m-0 mt-[var(--space-4)] max-w-[48ch] text-[length:var(--text-md)] leading-[var(--leading-body)] text-[color-mix(in_srgb,var(--white)_92%,transparent)]"
+        >
+          {{ heading.subtitle }}
+        </p>
+        <div v-if="nav.activeTab === 'operacoes'" class="relative mt-[var(--space-6)]">
+          <TcButton type="button" variant="inverse" arrow @click="nav.onAnticipateClick">
+            Fazer antecipação
+          </TcButton>
+          <PendingBlockToast
+            v-if="overlays.activePendingToastSource === 'header'"
+            source="header"
+            @close="overlays.activePendingToastSource = null"
+            @go-to-carteira="goToCarteira"
+          />
+        </div>
+      </template>
+    </TcPageHero>
+
+    <DashboardNotices
+      :nav="nav"
+      :resolve-screen="resolveScreen"
+      :canhoto="canhoto"
+      :link="link"
+      :titulos-list="carteira.titulosList"
     />
 
-    <!-- Main Content Area -->
-    <div :class="`flex-1 flex flex-col transition-all duration-300 ${nav.isSidebarOpen ? 'lg:ml-64' : 'lg:ml-20'}`">
-      <!-- Top Header -->
-      <TopHeader
-        :selected-group="group.selectedGroup"
-        @toggle-sidebar="nav.isSidebarOpen = !nav.isSidebarOpen"
-        @select-pending="overlays.selectedPendingTask = $event"
-        @group-change="group.handleGroupChange"
-        @start-tour="tour.start()"
-        @logout="emit('logout')"
-      />
+    <DashboardTabContent
+      :nav="nav"
+      :ops="ops"
+      :carteira="carteira"
+      :overlays="overlays"
+      :resolve-screen="resolveScreen"
+      @go-to-carteira="goToCarteira"
+    />
 
-      <!-- Content -->
-      <main class="p-4 md:p-8 max-w-[1400px] mx-auto w-full">
-        <DashboardNotices
-          :nav="nav"
-          :resolve-screen="resolveScreen"
-          :canhoto="canhoto"
-          :link="link"
-          :titulos-list="carteira.titulosList"
-        />
-
-        <PageHeader
-          :active-tab="nav.activeTab"
-          :selected-group="group.selectedGroup"
-          :active-pending-toast-source="overlays.activePendingToastSource"
-          @anticipate="nav.onAnticipateClick"
-          @dismiss-pending-toast="overlays.activePendingToastSource = null"
-          @go-to-carteira="goToCarteira"
-        />
-
-        <DashboardTabContent
-          :nav="nav"
-          :ops="ops"
-          :carteira="carteira"
-          :overlays="overlays"
-          :resolve-screen="resolveScreen"
-          @go-to-carteira="goToCarteira"
-        />
-      </main>
-    </div>
+    <TcPageFooter />
 
     <ProductTour
       :phase="tour.phase"
@@ -146,7 +190,7 @@ const goToCarteira = () => {
       @skip="tour.close()"
       @next="tour.next()"
       @previous="tour.previous()"
-      @sidebar="nav.isSidebarOpen = $event"
+      @sidebar="onTourSidebarRequest"
     />
 
     <DashboardModals

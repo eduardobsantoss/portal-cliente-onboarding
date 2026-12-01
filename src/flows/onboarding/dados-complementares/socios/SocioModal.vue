@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Users } from 'lucide-vue-next';
+import { useId } from 'vue';
+import { X } from 'lucide-vue-next';
 import AddressFields from '@/components/forms/AddressFields.vue';
-import CheckboxField from '@/components/ui/CheckboxField.vue';
-import Modal from '@/components/ui/Modal.vue';
-import ModalFormActions from '@/components/ui/ModalFormActions.vue';
-import ModalHeader from '@/components/ui/ModalHeader.vue';
+import TcActionBar from '@/components/theme/TcActionBar.vue';
+import TcButton from '@/components/theme/TcButton.vue';
+import TcCheckbox from '@/components/theme/TcCheckbox.vue';
+import TcDialog from '@/components/theme/TcDialog.vue';
 import SocioContactFields from '@/flows/onboarding/dados-complementares/socios/SocioContactFields.vue';
 import SocioOptionalSection from '@/flows/onboarding/dados-complementares/socios/SocioOptionalSection.vue';
 import type { SociosEditor } from '@/flows/onboarding/dados-complementares/socios/useSociosEditor';
@@ -14,6 +15,8 @@ import { pickSocioAddress } from '@/utils/socio';
 const props = defineProps<{
   editor: SociosEditor;
 }>();
+
+const titleId = useId();
 
 // refs/funções estáveis do composable (o objeto `editor` não é recriado)
 const {
@@ -29,51 +32,58 @@ const {
 </script>
 
 <template>
-  <Modal :is-open="isModalOpen">
-    <ModalHeader
-      :title="editingId ? 'Editar Sócio' : 'Adicionar Sócio / Administrador'"
-      @close="closeModal"
-    >
-      <template #icon><Users :size="20" class="text-gci" /></template>
-    </ModalHeader>
+  <TcDialog
+    :open="isModalOpen"
+    variant="centered"
+    wide
+    :labelledby="titleId"
+    @close="closeModal"
+  >
+    <div class="flex items-start justify-between gap-[var(--space-4)]">
+      <h2
+        :id="titleId"
+        class="m-0 text-[length:var(--text-lg)] font-[number:var(--weight-black)] leading-[var(--leading-heading)] tracking-[var(--tracking-tight)] text-[color:var(--text-strong)]"
+      >
+        {{ editingId ? 'Editar Sócio' : 'Adicionar Sócio / Administrador' }}
+      </h2>
+      <button
+        type="button"
+        class="inline-flex size-[var(--control-arrow)] shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-full)] border-[1.5px] border-[color:var(--border-strong)] text-[color:var(--text-strong)] transition-colors duration-[var(--duration-base)] hover:bg-[var(--surface-soft)] focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)] motion-reduce:transition-none"
+        aria-label="Fechar"
+        @click="closeModal"
+      >
+        <X :size="18" aria-hidden="true" />
+      </button>
+    </div>
 
-    <form class="space-y-6" @submit="save">
+    <form class="mt-[var(--space-6)] flex flex-col gap-[var(--space-6)]" @submit="save">
       <!-- Obrigatórios Sócio -->
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">
+      <div class="flex flex-col gap-[var(--space-4)]">
+        <div class="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
+          <h4
+            class="m-0 text-[length:var(--text-sm)] font-[number:var(--weight-bold)] text-[color:var(--text-strong)]"
+          >
             Dados Pessoais e de Contato (Obrigatórios)
           </h4>
-          <!-- Toggle de Representante Legal no modal -->
-          <CheckboxField
-            :checked="Boolean(form.isRepresentanteLegal)"
-            label-class-name="flex items-center gap-2 cursor-pointer px-3 py-1 bg-emerald-50/80 border border-emerald-200 rounded-xl text-xs font-bold text-emerald-800"
-            input-class-name="w-4 h-4 rounded text-gci focus:ring-gci border-emerald-300"
-            @change="(checked) => setForm({ ...form, isRepresentanteLegal: checked })"
+          <TcCheckbox
+            :id="`${titleId}-rep`"
+            :model-value="Boolean(form.isRepresentanteLegal)"
+            @update:model-value="(checked) => setForm({ ...form, isRepresentanteLegal: checked })"
           >
             Representante legal
-          </CheckboxField>
+          </TcCheckbox>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2">
           <SocioContactFields :form="form" :set-form="setForm" />
-        </div>
-
-        <!-- Atalho discreto de demonstração: preenche só os campos que ainda estão vazios -->
-        <div class="flex justify-end">
-          <button
-            type="button"
-            class="text-[10px] font-medium text-slate-300 hover:text-slate-500 transition-colors px-1 py-0.5"
-            @click="setForm({ ...form, ...buildMockSocioPendingFields(form) })"
-          >
-            Preencher pendências com dados de exemplo
-          </button>
         </div>
       </div>
 
       <!-- Endereço do Sócio -->
-      <div class="space-y-4">
-        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">
+      <div class="flex flex-col gap-[var(--space-4)] border-t border-[color:var(--border-subtle)] pt-[var(--space-6)]">
+        <h4
+          class="m-0 text-[length:var(--text-sm)] font-[number:var(--weight-bold)] text-[color:var(--text-strong)]"
+        >
           Endereço do Sócio (Obrigatório)
         </h4>
 
@@ -87,17 +97,35 @@ const {
       </div>
 
       <!-- Opcionais Sócio -->
-      <SocioOptionalSection
-        :form="form"
-        :set-form="setForm"
-        :is-open="showOptionals"
-        @toggle="toggleOptionals"
-      />
+      <div class="border-t border-[color:var(--border-subtle)] pt-[var(--space-6)]">
+        <SocioOptionalSection
+          :form="form"
+          :set-form="setForm"
+          :is-open="showOptionals"
+          @toggle="toggleOptionals"
+        />
+      </div>
 
-      <ModalFormActions
-        :submit-label="editingId ? 'Atualizar Sócio' : 'Salvar Sócio'"
-        @cancel="closeModal"
-      />
+      <TcActionBar>
+        <template #secondary>
+          <div class="flex flex-wrap items-center gap-[var(--space-3)]">
+            <TcButton type="button" variant="secondary" @click="closeModal">Cancelar</TcButton>
+            <!-- Atalho discreto de demonstração: preenche só os campos que ainda estão vazios -->
+            <button
+              type="button"
+              class="cursor-pointer rounded-[var(--radius-sm)] border-0 bg-transparent px-[var(--space-2)] py-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] text-[color:var(--text-link)] hover:underline focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]"
+              @click="setForm({ ...form, ...buildMockSocioPendingFields(form) })"
+            >
+              Preencher pendências com dados de exemplo
+            </button>
+          </div>
+        </template>
+        <template #primary>
+          <TcButton type="submit" variant="primary" arrow>
+            {{ editingId ? 'Atualizar Sócio' : 'Salvar Sócio' }}
+          </TcButton>
+        </template>
+      </TcActionBar>
     </form>
-  </Modal>
+  </TcDialog>
 </template>

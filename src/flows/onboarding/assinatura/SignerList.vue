@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Users } from 'lucide-vue-next';
 import type { SignerRepresentative } from '@/types/signer';
 import SignerCard from './SignerCard.vue';
 
@@ -12,24 +11,22 @@ const emit = defineEmits<{ toggleSign: [id: string] }>();
 </script>
 
 <template>
-  <div class="space-y-3">
-    <div class="flex items-center justify-between px-1">
-      <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-        <Users :size="15" class="text-gci" />
+  <div class="flex flex-col gap-[var(--space-3)]">
+    <div class="flex items-baseline justify-between gap-[var(--space-3)]">
+      <h2
+        class="m-0 text-[length:var(--text-sm)] font-[number:var(--weight-semibold)] text-[color:var(--text-strong)]"
+      >
         Signatários
-      </h3>
-      <span class="text-[11px] text-slate-400">
+      </h2>
+      <span class="text-[length:var(--text-xs)] text-[color:var(--text-muted)]">
         {{ allSigned ? 'Todas as assinaturas coletadas' : 'Aguardando formalização' }}
       </span>
     </div>
 
-    <div class="space-y-2.5">
-      <SignerCard
-        v-for="rep in reps"
-        :key="rep.id"
-        :rep="rep"
-        @toggle-sign="emit('toggleSign', rep.id)"
-      />
-    </div>
+    <ul class="m-0 flex list-none flex-col gap-[var(--space-3)] p-0">
+      <li v-for="rep in reps" :key="rep.id">
+        <SignerCard :rep="rep" @toggle-sign="emit('toggleSign', rep.id)" />
+      </li>
+    </ul>
   </div>
 </template>
